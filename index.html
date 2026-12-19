@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="sl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dnevnik</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:2rem 1rem;font:1.15rem/1.7 'IM Fell English',Georgia,serif;color:#2e1c10;background:radial-gradient(circle at 50% 20%,#4a2b14,#140b07 75%) fixed}
+main{max-width:56rem;margin:auto;padding:1.5rem 2rem;border:14px solid #4a2415;border-radius:8px 18px 18px 8px;background:radial-gradient(ellipse at center,#f0dfb4 40%,#cfae72);box-shadow:0 20px 50px #000,inset 0 0 60px #7a4d20}
+h1{text-align:center;font-size:3.2rem;font-weight:normal;color:#7d1a12;margin:0 0 1rem}
+h2{margin:0 0 .5rem;color:#5c3b1e}
+.book{display:grid;grid-template-columns:8rem 1fr;gap:2rem}
+nav{display:flex;flex-direction:column}
+nav button{font:inherit;text-align:left;padding:.2rem .8rem;border:0;border-left:3px solid transparent;background:none;color:#6b4a2e;cursor:pointer}
+nav button[aria-current="true"]{border-color:#7d1a12;background:#c9a66b66;color:#2e1c10}
+.note{font:500 1.55rem/2rem Caveat,cursive;background:repeating-linear-gradient(transparent 0 calc(2rem - 1px),#8a643c55 0 2rem)}
+.box{border:1px solid #5c3b1e;padding:14px}
+input{font:inherit;background:#f4e6c2;color:inherit;border:2px solid #2e1c10;padding:4px 8px;max-width:100%}
+#go{font:inherit;background:#7d1a12;color:#fff;border:0;padding:6px 16px;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;color:#7d1a12}
+.seal{width:5rem;height:5rem;margin:1.5rem 0 0 auto;border-radius:47% 53% 50% 50%;background:radial-gradient(circle at 35% 30%,#b8323a,#6e0d14 70%);color:#f1c9a5;font-size:2.6rem;line-height:5rem;text-align:center}
+@media(max-width:600px){main{padding:1rem}.book{display:block}nav{flex-direction:row;flex-wrap:wrap;margin-bottom:1rem}}
+@media(prefers-reduced-motion:no-preference){
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 35%,#ffb34722,transparent 45%,#0008);animation:candle 2.3s steps(9) infinite}
+section{animation:turn .6s ease-out;transform-origin:left}
+.shake{animation:shake .45s}
+}
+@keyframes candle{35%{opacity:1}55%{opacity:.55}85%{opacity:.65}}
+@keyframes turn{from{opacity:0;transform:perspective(800px) rotateY(-25deg)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+</style></head><body>
+<main><h1>Dnevnik</h1>
+<div class="book"><nav></nav><div>
+<section data-d="1.12."><h2>1.12.</h2><p class="note">Ivje na notranji strani okna. Začel sem novo stran seznama. Nekatera imena sem napisal tolikokrat, da jih moja roka pozna tudi brez mene.</p></section>
+<section data-d="5.12."><h2>5.12.</h2><p class="note">Miklavžev večer. Zvonci v vasi, daleč stran. Luč sem pustil prižgano in sedel pri vratih. Nihče ni potrkal.</p></section>
+<section data-d="6.12."><h2>6.12.</h2><p class="note">Otroci so zjutraj v čevljih našli sladkarije. Jaz sem pri vrtnih vratih našel sledi kopit. Prišle so do praga in se obrnile.</p></section>
+<section data-d="10.12."><h2>10.12.</h2><p class="note">Stopnice v klet zaškripajo na sedmi stopnici. Nekdo je bil spodaj. V prahu na terminalu je bil odtis roke, ki ni bil moj.</p></section>
+<section data-d="13.12."><h2>13.12.</h2><p class="note">Vprašali so me, kaj pišem ponoči. Rekel sem, da recepte. Dolgo so me gledali, potem pa pogledali predal.</p></section>
+<section data-d="17.12."><h2>17.12.</h2><p class="note">Slišal sem, kako se po strehi vleče veriga. Po zvoku sem štel člene, dokler nisem zaspal. Bil je eden več kot lani.</p></section>
+<section data-d="19.12."><h2>19.12.</h2><p class="note">Sneg. Nebo je sivo že od jutra. Ura v kuhinji se je ustavila, pa je nisem popravil. Danes so mi spet vzeli seznam. Rekli so, da ga ne potrebujem več. Vsa ta leta sem ga pisal jaz.</p></section>
+</div></div>
+<div class="seal" aria-hidden="true">K</div></main>
+<script>
+const pages = [...document.querySelectorAll('section')], nav = document.querySelector('nav');
+const tabs = pages.map((p, i) => {
+  const t = nav.appendChild(document.createElement('button'));
+  t.textContent = p.dataset.d;
+  t.onclick = () => show(i);
+  return t;
+});
+function show(n) { pages.forEach((p, i) => p.hidden = i !== n); tabs.forEach((t, i) => t.setAttribute('aria-current', i === n)); }
+show(0);
+</script>
+
+</body></html>
