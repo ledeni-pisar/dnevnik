@@ -40,6 +40,13 @@ section{animation:turn .6s ease-out;transform-origin:left}
 <section data-d="19.12."><h2>19.12.</h2><p class="note">Sneg. Nebo je sivo že od jutra. Ura v kuhinji se je ustavila, pa je nisem popravil. Danes so mi spet vzeli seznam. Rekli so, da ga ne potrebujem več. Vsa ta leta sem ga pisal jaz.</p></section>
 <section data-d="20.12."><h2>20.12.</h2><p class="note">Veriga. Edina, ki je ne snamem, ko čakam. Danes sem jo trikrat očistil. Spet sem šel v klet. Stari terminal še brni. Nihče ga ni ugasnil, nihče ne ve zanj. Razen mene.</p></section>
 <section data-d="21.12."><h2>21.12.</h2><p class="note">Kratek sprehod do reke. Led se je že začel držati ob bregu. Nikogar nisem srečal. Napisal sem pismo za Božička, pa ga nisem poslal. Preveč jeze je bilo v njem. Čutim, da me jutri ne bo več tukaj.</p></section>
+<section data-d="22.12."><h2>22.12.</h2>
+<p><em>Tu sem čakal.</em></p>
+<div class="box" id="box">
+<label for="pw">Odpri zapis. Geslo (ena beseda):</label><br>
+<input id="pw" type="text" autocomplete="off"> <button id="go">Odpri</button>
+<pre id="out"></pre>
+</div></section>
 </div></div>
 <div class="seal" aria-hidden="true">K</div></main>
 <script>
@@ -53,5 +60,27 @@ const tabs = pages.map((p, i) => {
 function show(n) { pages.forEach((p, i) => p.hidden = i !== n); tabs.forEach((t, i) => t.setAttribute('aria-current', i === n)); }
 show(0);
 </script>
-
+<script type="application/json" id="blk">{"salt":"Xx5qFxb69cLK5eb4fs0dNg==","iv":"X+/ZfLKlpJXou7Z1","data":"i6E/eS3M9Bu6d0mzbkSPM8/txmyhrRoPffNG5ycmeAC0w/+gjml8p/ita0Y4d3B7HBI3MGbCRtPDhwhitQ44nt535hoZvZjXx89BI88BDQZrB94BN23a2R9O9cARPiXpu63T2vDRTIqF8T1oKGc4zJw9DgPD51f3R9l7TrM8Dhv6OKH0hzFUfOQzPxeDOrQHg9/ODZ2dEVfgRnZU3YQtzRGKl5L8aivuhzxRi2WvzAQyTM481HF1pLpTA6DMRFV237FDNBHI5zoMVDJBhQlUZ4dXOFF2NrZW3ypKNFuq3GMvDYeY8po3YKSQExEira5P6aL1guSSQKIb71N7XlGCVHjZ3p/AGZk+82NJ9RbuIKaNcNGFsvHsBo8TgWQK430PjVmMe1ovlnZOJwE2MwXpEgmPbPmoPYYT+2iH86XjcX5AQD7XReDTcHY0hx2/GNRBNu5ebeWV"}</script>
+<script>
+const P = JSON.parse(document.getElementById('blk').textContent);
+async function openNote(input) {
+  const norm = input.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const b = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(norm), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b(P.salt), iterations:600000, hash:'SHA-256'},
+    km, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  try {
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b(P.iv)}, key, b(P.data));
+    return new TextDecoder().decode(pt);
+  } catch (e) { return null; }
+}
+document.getElementById('go').onclick = async () => {
+  const box = document.getElementById('box');
+  box.classList.remove('shake');
+  const r = await openNote(document.getElementById('pw').value);
+  if (r === null) box.classList.add('shake');
+  document.getElementById('out').textContent = r === null ? 'Zaprto.' : r;
+};
+document.getElementById('pw').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('go').click(); });
+</script>
 </body></html>
